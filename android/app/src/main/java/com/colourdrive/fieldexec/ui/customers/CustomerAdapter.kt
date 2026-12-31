@@ -35,7 +35,7 @@ class CustomerAdapter(
             val context = binding.root.context
             binding.tvInitials.text = initialsOf(customer.name)
             binding.tvName.text = customer.name
-            binding.tvMeta.text = context.getString(R.string.customer_meta, customer.area, customer.requirement)
+            binding.tvMeta.text = context.getString(R.string.customer_meta, customer.phone, customer.area)
             binding.tvQuote.text = formatRupees(customer.quoteAmount)
 
             binding.tvStatus.text = statusLabel(customer.status)

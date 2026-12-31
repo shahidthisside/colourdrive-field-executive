@@ -130,6 +130,23 @@ npm test
 └── docs/API.md
 ```
 
+## How AI was used
+
+The brief allows AI-assisted development and asks what it helped with and how the result was checked, so here it is plainly.
+
+**What AI helped with**
+- First drafts of the Express routes, the Retrofit service, the layouts and the demo seed data.
+- The shape of the API error handling and the test file.
+
+**What was checked by running it, not by trusting it**
+- `npm test` runs 16 API tests. Every route was also called with curl against a running server: login, wrong password, revoked token, search, filters, logging a visit, and the reset endpoint.
+- The APK in the release was built from this repo, installed on a phone, and every screen opened: login, dashboard, customer list, search, filters, customer detail, logging a visit, logout.
+- The hosted instance was tested from outside: a cold start after the free tier slept, login, dashboard counters and the reset endpoint.
+- The network timeouts were raised from 20 seconds to 75 after a real cold start took longer than the original value. That bug was found by using the app, not by reading it.
+
+**What to ask me about**
+Every file is small on purpose. `server/src/db.js` is the whole data layer, `app.js` is the whole route table, and the Android side is four activities and one adapter. If something in here cannot be explained, it does not belong in the submission.
+
 ## Decisions worth knowing
 
 - **Node/Express over Laravel** for the API. Smaller surface, starts in one command with no PHP toolchain, and the whole API is readable in one sitting.
