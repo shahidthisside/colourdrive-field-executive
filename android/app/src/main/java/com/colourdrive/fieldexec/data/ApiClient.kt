@@ -24,8 +24,11 @@ object ApiClient {
                 chain.proceed(builder.build())
             }
             .addInterceptor(logging)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            // The hosted demo API is on a free tier that sleeps, so the first call after a
+            // pause can take the better part of a minute. Timeouts are set to survive that.
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(75, TimeUnit.SECONDS)
+            .callTimeout(90, TimeUnit.SECONDS)
             .build()
 
         return Retrofit.Builder()
