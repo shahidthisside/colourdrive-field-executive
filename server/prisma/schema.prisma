@@ -1,0 +1,68 @@
+// Prisma schema for the ColourDrive Field Executive API.
+// provider is mysql, which also covers MySQL-compatible servers such as TiDB Cloud.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Executive {
+  id           String     @id
+  name         String
+  email        String     @unique
+  passwordHash String
+  phone        String?
+  employeeCode String?
+  region       String?
+  joinedOn     String?
+  customers    Customer[]
+  visits       Visit[]
+
+  @@map("executives")
+}
+
+model Customer {
+  id            String    @id
+  name          String
+  phone         String
+  address       String
+  area          String
+  city          String
+  propertyType  String
+  requirement   String
+  estimatedSqft Int
+  quoteAmount   Int?
+  status        String
+  priority      String
+  scheduledAt   DateTime
+  notes         String?   @db.Text
+  lastVisitAt   DateTime?
+  createdAt     DateTime  @default(now())
+  assignedTo    String
+  executive     Executive @relation(fields: [assignedTo], references: [id])
+  visits        Visit[]
+
+  @@index([assignedTo])
+  @@index([scheduledAt])
+  @@map("customers")
+}
+
+model Visit {
+  id              String    @id
+  customerId      String
+  executiveId     String
+  outcome         String
+  notes           String?   @db.Text
+  durationMinutes Int
+  checkedInAt     DateTime  @default(now())
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  executive       Executive @relation(fields: [executiveId], references: [id])
+
+  @@index([customerId])
+  @@index([checkedInAt])
+  @@map("visits")
+}

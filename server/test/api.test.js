@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { createApp } = require('../src/app');
-const { seed } = require('../src/db');
+const { getRepository } = require('../src/repository');
 
 let server;
 let baseUrl;
@@ -23,7 +23,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
 }
 
 test.before(async () => {
-  seed();
+  await getRepository().reset();
   const app = createApp();
   await new Promise((resolve) => {
     server = app.listen(0, '127.0.0.1', resolve);

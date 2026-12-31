@@ -2,7 +2,7 @@
 
 const jwt = require('jsonwebtoken');
 const config = require('../config');
-const { findExecutiveById, publicExecutive } = require('../db');
+const { getRepository } = require('../repository');
 
 // Tokens are revoked by keeping their jti in memory. A real deployment would put
 // this in Redis or a token_version column; for the demo an in-process set is enough.
@@ -20,7 +20,7 @@ function revokeToken(jti) {
   if (jti) revokedTokens.add(jti);
 }
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
 
@@ -45,16 +45,19 @@ function requireAuth(req, res, next) {
     });
   }
 
-  const executive = findExecutiveById(payload.sub);
-  if (!executive) {
-    return res.status(401).json({
-      error: { code: 'unauthorized', message: 'This account no longer exists.' },
-    });
+  try {
+    const executive = await getRepository().executiveById(payload.sub);
+    if (!executive) {
+      return res.status(401).json({
+        error: { code: 'unauthorized', message: 'This account no longer exists.' },
+      });
+    }
+    req.user = getRepository().publicExecutive(executive);
+    req.tokenId = payload.jti;
+    return next();
+  } catch (err) {
+    return next(err);
   }
-
-  req.user = publicExecutive(executive);
-  req.tokenId = payload.jti;
-  return next();
 }
 
 module.exports = { requireAuth, issueToken, revokeToken };

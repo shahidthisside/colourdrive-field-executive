@@ -3,7 +3,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { requireFields } = require('../utils/validate');
-const { findExecutiveByEmail, publicExecutive } = require('../db');
+const { getRepository } = require('../repository');
 const { issueToken, revokeToken, requireAuth } = require('../middleware/auth');
 const { ApiError } = require('../middleware/errors');
 
@@ -33,7 +33,7 @@ function recordFailure(email) {
   record.count += 1;
 }
 
-router.post('/login', (req, res, next) => {
+router.post('/login', async (req, res, next) => {
   try {
     requireFields(req.body, ['email', 'password']);
     const email = String(req.body.email).trim().toLowerCase();
@@ -42,7 +42,8 @@ router.post('/login', (req, res, next) => {
       throw new ApiError(429, 'too_many_attempts', 'Too many failed sign-in attempts. Try again in a few minutes.');
     }
 
-    const executive = findExecutiveByEmail(email);
+    const repo = getRepository();
+    const executive = await repo.executiveByEmail(email);
     const passwordOk = executive && bcrypt.compareSync(String(req.body.password), executive.passwordHash);
 
     if (!passwordOk) {
@@ -53,7 +54,7 @@ router.post('/login', (req, res, next) => {
 
     attempts.delete(email);
     const { token } = issueToken(executive);
-    res.json({ token, user: publicExecutive(executive) });
+    res.json({ token, user: repo.publicExecutive(executive) });
   } catch (err) {
     next(err);
   }

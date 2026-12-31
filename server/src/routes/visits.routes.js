@@ -1,27 +1,26 @@
 'use strict';
 
 const express = require('express');
-const { state, isoDate } = require('../db');
+const { getRepository } = require('../repository');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(requireAuth);
 
-router.get('/', (req, res) => {
-  const date = String(req.query.date || isoDate(0));
-  const visits = state.visits
-    .filter((visit) => visit.executiveId === req.user.id && visit.checkedInAt.startsWith(date))
-    .sort((a, b) => b.checkedInAt.localeCompare(a.checkedInAt))
-    .map((visit) => {
-      const customer = state.customers.find((item) => item.id === visit.customerId);
-      return {
-        ...visit,
-        customerName: customer ? customer.name : 'Unknown customer',
-        customerArea: customer ? customer.area : '',
-      };
-    });
+function todayString() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
 
-  res.json({ date, count: visits.length, visits });
+router.get('/', async (req, res, next) => {
+  try {
+    const date = String(req.query.date || todayString());
+    const visits = await getRepository().visitsByDate(req.user.id, date);
+    res.json({ date, count: visits.length, visits });
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

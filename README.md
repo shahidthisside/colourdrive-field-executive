@@ -97,6 +97,20 @@ Errors come back in one shape:
 
 Request and response examples for every route are in [docs/API.md](docs/API.md).
 
+## Database (optional)
+
+The API runs on the in-memory seed store by default. To run it on MySQL instead, set `DATABASE_URL` and apply the schema:
+
+```bash
+cd server
+export DATABASE_URL="mysql://user:password@host:3306/colourdrive"
+npm run db:migrate
+npm run db:seed
+npm start
+```
+
+The Prisma schema is in `server/prisma/schema.prisma` and uses `provider = "mysql"`, which also covers MySQL-compatible servers such as TiDB Cloud. Every route reads through `server/src/repository/`, which picks the Prisma store when `DATABASE_URL` exists and the in-memory store when it does not. `POST /api/demo/reset` works on both: it re-seeds the in-memory store, or wipes and re-seeds the MySQL tables.
+
 ## Tests
 
 ```bash
@@ -150,7 +164,7 @@ Every file is small on purpose. `server/src/db.js` is the whole data layer, `app
 ## Decisions worth knowing
 
 - **Node/Express over Laravel** for the API. Smaller surface, starts in one command with no PHP toolchain, and the whole API is readable in one sitting.
-- **In-memory store instead of a database.** The task is a demo that has to run anywhere in one command, so the store is rebuilt from `seed-data.js` at boot. Swapping in Postgres would mean changing `db.js` only; every route goes through it.
+- **Two data stores, one interface.** With `DATABASE_URL` set the API runs on MySQL through Prisma. Without it, it falls back to the in-memory seed store, so a clone still runs in one command with no database to install. Both live behind `server/src/repository/`, and the routes do not know which one is active.
 - **minSdk 26.** Gives the app `java.time` directly for the date formatting instead of pulling in desugaring.
 - **Passwords are bcrypt hashed, tokens are JWT, and logout actually revokes** the token server-side rather than only forgetting it on the phone.
 - **A field executive only ever sees their own customers.** Ownership is checked on the server in every customer route, not only in the app.
