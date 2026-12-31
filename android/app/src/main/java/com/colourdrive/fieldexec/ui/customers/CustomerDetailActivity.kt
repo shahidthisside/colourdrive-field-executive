@@ -1,11 +1,17 @@
 package com.colourdrive.fieldexec.ui.customers
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -29,6 +35,9 @@ import com.colourdrive.fieldexec.ui.common.visibleIf
 import com.colourdrive.fieldexec.ui.login.LoginActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 
 class CustomerDetailActivity : AppCompatActivity() {
 
@@ -38,6 +47,27 @@ class CustomerDetailActivity : AppCompatActivity() {
 
     private var customerId: String = ""
     private var currentCustomer: Customer? = null
+    private var pendingVisit: PendingVisit? = null
+
+    private data class PendingVisit(
+        val dialog: androidx.appcompat.app.AlertDialog,
+        val outcome: String,
+        val notes: String,
+        val durationMinutes: Int,
+    )
+
+    // Asking for the fix the first time a visit is logged. Denied is fine: the visit still saves.
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        val pending = pendingVisit ?: return@registerForActivityResult
+        pendingVisit = null
+        if (granted.values.any { it }) {
+            captureLocation { location -> submitVisit(pending, location) }
+        } else {
+            submitVisit(pending, null)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,31 +177,88 @@ class CustomerDetailActivity : AppCompatActivity() {
                 }
 
                 val duration = dialogBinding.etDuration.text?.toString()?.toIntOrNull() ?: 30
-                submitVisit(dialog, outcome, dialogBinding.etNotes.text?.toString().orEmpty(), duration)
+                val pending = PendingVisit(
+                    dialog = dialog,
+                    outcome = outcome,
+                    notes = dialogBinding.etNotes.text?.toString().orEmpty(),
+                    durationMinutes = duration,
+                )
+
+                if (hasLocationPermission()) {
+                    captureLocation { location -> submitVisit(pending, location) }
+                } else {
+                    pendingVisit = pending
+                    locationPermissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                        )
+                    )
+                }
             }
         }
 
         dialog.show()
     }
 
-    private fun submitVisit(
-        dialog: androidx.appcompat.app.AlertDialog,
-        outcome: String,
-        notes: String,
-        durationMinutes: Int,
-    ) {
+    private fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    /**
+     * Best effort: a fresh fix if the platform gives one quickly, otherwise the last known
+     * location, otherwise nothing. A visit is never blocked on location.
+     */
+    private fun captureLocation(onResult: (Location?) -> Unit) {
+        if (!hasLocationPermission()) {
+            onResult(null)
+            return
+        }
+
+        val manager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val lastKnown = runCatching {
+            manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                ?: manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+        }.getOrNull()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            lifecycleScope.launch {
+                val fresh = withTimeoutOrNull(6_000) {
+                    suspendCancellableCoroutine<Location?> { continuation ->
+                        try {
+                            manager.getCurrentLocation(LocationManager.GPS_PROVIDER, null, mainExecutor) { location ->
+                                if (continuation.isActive) continuation.resume(location)
+                            }
+                        } catch (error: SecurityException) {
+                            if (continuation.isActive) continuation.resume(null)
+                        }
+                    }
+                }
+                onResult(fresh ?: lastKnown)
+            }
+        } else {
+            onResult(lastKnown)
+        }
+    }
+
+    private fun submitVisit(pending: PendingVisit, location: Location?) {
         lifecycleScope.launch {
             try {
                 val api = ApiClient.create(session)
                 api.logVisit(
                     customerId,
                     LogVisitRequest(
-                        outcome = outcome,
-                        notes = notes.ifBlank { null },
-                        durationMinutes = durationMinutes,
+                        outcome = pending.outcome,
+                        notes = pending.notes.ifBlank { null },
+                        durationMinutes = pending.durationMinutes,
+                        latitude = location?.latitude,
+                        longitude = location?.longitude,
+                        locationAccuracy = location?.accuracy?.toDouble(),
                     ),
                 )
-                dialog.dismiss()
+                pending.dialog.dismiss()
                 setResult(Activity.RESULT_OK)
                 toast(getString(R.string.visit_saved))
                 load()

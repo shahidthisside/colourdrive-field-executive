@@ -85,6 +85,15 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <TextView
+        android:id="@+id/tvLocationStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/location_pending"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
+
+    <TextView
         android:id="@+id/tvDialogError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

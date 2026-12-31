@@ -192,3 +192,37 @@ test('demo reset puts the data back to seed state', async () => {
   assert.equal(clean.json.customer.status, 'pending');
   assert.equal(clean.json.visits.length, 0);
 });
+
+test('logging a visit stores the location when the app sends one', async () => {
+  const login = await api('/api/auth/login', {
+    method: 'POST',
+    auth: false,
+    body: { email: 'demo@colourdrive.in', password: 'demo1234' },
+  });
+  token = login.json.token;
+
+  const created = await api('/api/customers/cust-9/visits', {
+    method: 'POST',
+    body: {
+      outcome: 'quote_shared',
+      notes: 'with location',
+      durationMinutes: 25,
+      latitude: 26.8467,
+      longitude: 80.9462,
+      locationAccuracy: 12.5,
+    },
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.json.visit.latitude, 26.8467);
+  assert.equal(created.json.visit.longitude, 80.9462);
+  assert.equal(created.json.visit.locationAccuracy, 12.5);
+});
+
+test('visit rejects coordinates outside the valid range', async () => {
+  const { status, json } = await api('/api/customers/cust-9/visits', {
+    method: 'POST',
+    body: { outcome: 'quote_shared', latitude: 120, longitude: 80 },
+  });
+  assert.equal(status, 400);
+  assert.equal(json.error.code, 'validation_error');
+});

@@ -36,6 +36,15 @@ class VisitHistoryAdapter : ListAdapter<Visit, VisitHistoryAdapter.ViewHolder>(D
             )
             binding.tvNotes.text = visit.notes.orEmpty()
             binding.tvNotes.visibleIf(!visit.notes.isNullOrBlank())
+
+            val latitude = visit.latitude
+            val longitude = visit.longitude
+            if (latitude != null && longitude != null) {
+                binding.tvLocation.text = context.getString(R.string.location_on_visit, latitude, longitude)
+                binding.tvLocation.visibleIf(true)
+            } else {
+                binding.tvLocation.visibleIf(false)
+            }
         }
     }
 
