@@ -106,7 +106,7 @@ async function visitsByCustomer(customerId) {
     .map(visitView);
 }
 
-async function createVisit({ customerId, executiveId, outcome, notes, durationMinutes }) {
+async function createVisit({ customerId, executiveId, outcome, notes, durationMinutes, latitude, longitude, locationAccuracy }) {
   const customer = state.customers.find((item) => item.id === customerId);
   const visit = {
     id: nextId('visit', state.visits),
@@ -115,6 +115,9 @@ async function createVisit({ customerId, executiveId, outcome, notes, durationMi
     outcome,
     notes,
     durationMinutes,
+    latitude: latitude ?? null,
+    longitude: longitude ?? null,
+    locationAccuracy: locationAccuracy ?? null,
     checkedInAt: new Date().toISOString(),
   };
   state.visits.push(visit);

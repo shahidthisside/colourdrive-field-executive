@@ -78,6 +78,9 @@ data class Visit(
     val outcome: String,
     val notes: String?,
     val durationMinutes: Int,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val locationAccuracy: Double? = null,
     val checkedInAt: String,
 )
 
@@ -107,6 +110,9 @@ data class LogVisitRequest(
     val outcome: String,
     val notes: String?,
     val durationMinutes: Int,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val locationAccuracy: Double? = null,
 )
 
 data class LogVisitResponse(

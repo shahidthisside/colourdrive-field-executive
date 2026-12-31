@@ -65,12 +65,27 @@ router.post('/:id/visits', async (req, res, next) => {
       });
     }
 
+    // Location is optional: an executive can log a visit with the fix off.
+    const { latitude, longitude, locationAccuracy } = req.body;
+    const hasLocation = latitude !== undefined && longitude !== undefined && latitude !== null && longitude !== null;
+
+    if (hasLocation) {
+      const lat = Number(latitude);
+      const lon = Number(longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+        throw new ApiError(400, 'validation_error', 'latitude must be -90..90 and longitude -180..180.');
+      }
+    }
+
     const { visit, customer: updated } = await getRepository().createVisit({
       customerId: customer.id,
       executiveId: req.user.id,
       outcome,
       notes: String(req.body.notes || '').slice(0, 500) || null,
       durationMinutes: asInt(req.body.durationMinutes, 30, { min: 1, max: 600 }),
+      latitude: hasLocation ? Number(latitude) : null,
+      longitude: hasLocation ? Number(longitude) : null,
+      locationAccuracy: hasLocation && locationAccuracy != null ? Number(locationAccuracy) : null,
     });
 
     res.status(201).json({ visit, customer: updated });

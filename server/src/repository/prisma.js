@@ -48,6 +48,9 @@ function visitView(visit) {
     outcome: visit.outcome,
     notes: visit.notes,
     durationMinutes: visit.durationMinutes,
+    latitude: visit.latitude ?? null,
+    longitude: visit.longitude ?? null,
+    locationAccuracy: visit.locationAccuracy ?? null,
     checkedInAt: iso(visit.checkedInAt),
   };
 }
@@ -211,7 +214,7 @@ function createPrismaRepository() {
     return visits.map(visitView);
   }
 
-  async function createVisit({ customerId, executiveId, outcome, notes, durationMinutes }) {
+  async function createVisit({ customerId, executiveId, outcome, notes, durationMinutes, latitude, longitude, locationAccuracy }) {
     const statusByOutcome = {
       quote_shared: 'visited',
       follow_up: 'follow_up',
@@ -223,7 +226,18 @@ function createPrismaRepository() {
 
     const [visit, customer] = await prisma.$transaction([
       prisma.visit.create({
-        data: { id, customerId, executiveId, outcome, notes, durationMinutes, checkedInAt },
+        data: {
+          id,
+          customerId,
+          executiveId,
+          outcome,
+          notes,
+          durationMinutes,
+          latitude: latitude ?? null,
+          longitude: longitude ?? null,
+          locationAccuracy: locationAccuracy ?? null,
+          checkedInAt,
+        },
       }),
       prisma.customer.update({
         where: { id: customerId },
