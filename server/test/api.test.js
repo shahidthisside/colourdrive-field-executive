@@ -1,0 +1,167 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert');
+const { createApp } = require('../src/app');
+const { seed } = require('../src/db');
+
+let server;
+let baseUrl;
+let token;
+
+async function api(path, { method = 'GET', body, auth = true } = {}) {
+  const res = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const json = await res.json().catch(() => ({}));
+  return { status: res.status, json };
+}
+
+test.before(async () => {
+  seed();
+  const app = createApp();
+  await new Promise((resolve) => {
+    server = app.listen(0, '127.0.0.1', resolve);
+  });
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+
+test.after(() => {
+  if (server) server.close();
+});
+
+test('health check responds', async () => {
+  const { status, json } = await api('/api/health', { auth: false });
+  assert.equal(status, 200);
+  assert.equal(json.status, 'ok');
+});
+
+test('login rejects a wrong password', async () => {
+  const { status, json } = await api('/api/auth/login', {
+    method: 'POST',
+    auth: false,
+    body: { email: 'demo@colourdrive.in', password: 'nope' },
+  });
+  assert.equal(status, 401);
+  assert.equal(json.error.code, 'invalid_credentials');
+});
+
+test('login validates required fields', async () => {
+  const { status, json } = await api('/api/auth/login', {
+    method: 'POST',
+    auth: false,
+    body: { email: 'demo@colourdrive.in' },
+  });
+  assert.equal(status, 400);
+  assert.deepEqual(json.error.details.missing, ['password']);
+});
+
+test('login returns a token and a safe user object', async () => {
+  const { status, json } = await api('/api/auth/login', {
+    method: 'POST',
+    auth: false,
+    body: { email: 'demo@colourdrive.in', password: 'demo1234' },
+  });
+  assert.equal(status, 200);
+  assert.ok(json.token);
+  assert.equal(json.user.name, 'Rohit Verma');
+  assert.equal(json.user.passwordHash, undefined);
+  token = json.token;
+});
+
+test('customer list requires a token', async () => {
+  const { status, json } = await api('/api/customers', { auth: false });
+  assert.equal(status, 401);
+  assert.equal(json.error.code, 'unauthorized');
+});
+
+test('dashboard returns today stats and visits', async () => {
+  const { status, json } = await api('/api/dashboard');
+  assert.equal(status, 200);
+  assert.equal(json.stats.totalCustomers, 12);
+  assert.ok(Array.isArray(json.todaysVisits));
+  assert.ok(json.todaysVisits.length > 0);
+});
+
+test('customer list returns all assigned customers', async () => {
+  const { status, json } = await api('/api/customers');
+  assert.equal(status, 200);
+  assert.equal(json.total, 12);
+});
+
+test('customer list filters by search text', async () => {
+  const { json } = await api('/api/customers?q=gomti');
+  assert.equal(json.total, 3);
+  assert.ok(json.customers.every((c) => `${c.area} ${c.address}`.toLowerCase().includes('gomti')));
+});
+
+test('customer list filters by status', async () => {
+  const { json } = await api('/api/customers?status=converted');
+  assert.equal(json.total, 2);
+  assert.ok(json.customers.every((c) => c.status === 'converted'));
+});
+
+test('customer detail includes visit history', async () => {
+  const { status, json } = await api('/api/customers/cust-3');
+  assert.equal(status, 200);
+  assert.equal(json.customer.name, 'Sandeep Yadav');
+  assert.equal(json.visits.length, 1);
+});
+
+test('unknown customer returns 404', async () => {
+  const { status, json } = await api('/api/customers/does-not-exist');
+  assert.equal(status, 404);
+  assert.equal(json.error.code, 'customer_not_found');
+});
+
+test('logging a visit moves the customer forward', async () => {
+  const { status, json } = await api('/api/customers/cust-1/visits', {
+    method: 'POST',
+    body: { outcome: 'quote_shared', notes: 'Measured all rooms.', durationMinutes: 45 },
+  });
+  assert.equal(status, 201);
+  assert.equal(json.visit.outcome, 'quote_shared');
+  assert.equal(json.customer.status, 'visited');
+
+  const detail = await api('/api/customers/cust-1');
+  assert.equal(detail.json.visits.length, 1);
+  assert.equal(detail.json.customer.status, 'visited');
+});
+
+test('visit rejects an unknown outcome', async () => {
+  const { status, json } = await api('/api/customers/cust-2/visits', {
+    method: 'POST',
+    body: { outcome: 'made_coffee' },
+  });
+  assert.equal(status, 400);
+  assert.ok(json.error.details.allowed.includes('quote_shared'));
+});
+
+test('visit requires an outcome', async () => {
+  const { status, json } = await api('/api/customers/cust-2/visits', {
+    method: 'POST',
+    body: { notes: 'no outcome' },
+  });
+  assert.equal(status, 400);
+  assert.deepEqual(json.error.details.missing, ['outcome']);
+});
+
+test('logout revokes the token', async () => {
+  const login = await api('/api/auth/login', {
+    method: 'POST',
+    auth: false,
+    body: { email: 'demo@colourdrive.in', password: 'demo1234' },
+  });
+  token = login.json.token;
+
+  const out = await api('/api/auth/logout', { method: 'POST' });
+  assert.equal(out.status, 200);
+
+  const after = await api('/api/customers');
+  assert.equal(after.status, 401);
+});

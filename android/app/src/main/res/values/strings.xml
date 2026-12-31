@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ColourDrive Field</string>
+    <string name="brand_name">ColourDrive</string>
+    <string name="brand_tagline">Field Executive</string>
+    <string name="sign_in_title">Sign in to start your day</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="server_url">Server URL</string>
+    <string name="server_url_helper">10.0.2.2:4000 works on the emulator. Use your laptop IP on a phone.</string>
+    <string name="sign_in">Sign in</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="demo_hint">Demo account is filled in for you.</string>
+    <string name="error_missing_credentials">Enter both email and password.</string>
+    <string name="error_missing_server">Enter the API server URL.</string>
+    <string name="demo_email">demo@colourdrive.in</string>
+    <string name="demo_password">demo1234</string>
+
+    <string name="dashboard_greeting">%1$s, %2$s</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="executive_fallback">there</string>
+    <string name="stat_scheduled">Scheduled today</string>
+    <string name="stat_completed">Visits done</string>
+    <string name="stat_pending">Still pending</string>
+    <string name="stat_converted">Converted</string>
+    <string name="todays_route">Today\'s route</string>
+    <string name="recent_visits">Recent visits</string>
+    <string name="empty_route">No site visits scheduled for today.</string>
+    <string name="empty_recent">No visits logged yet.</string>
+    <string name="view_all_customers">View all customers</string>
+    <string name="logout">Sign out</string>
+    <string name="logout_title">Sign out?</string>
+    <string name="logout_message">You will need to sign in again to see your customers.</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="customers_title">Customers</string>
+    <string name="search_hint">Search name, area or requirement</string>
+    <string name="filter_all">All</string>
+    <string name="filter_pending">Pending</string>
+    <string name="filter_visited">Visited</string>
+    <string name="filter_follow_up">Follow up</string>
+    <string name="filter_converted">Converted</string>
+    <string name="empty_customers">No customers assigned to you yet.</string>
+    <string name="empty_search">No customer matches this search.</string>
+    <string name="customer_meta">%1$s · %2$s</string>
+    <plurals name="customer_count">
+        <item quantity="one">%d customer</item>
+        <item quantity="other">%d customers</item>
+    </plurals>
+
+    <string name="customer_title">Customer</string>
+    <string name="call">Call</string>
+    <string name="navigate">Navigate</string>
+    <string name="address_line">%1$s, %2$s</string>
+    <string name="sqft_value">%1$d sq ft</string>
+    <string name="details_title">Site details</string>
+    <string name="label_property">Property</string>
+    <string name="label_requirement">Work required</string>
+    <string name="label_area">Area</string>
+    <string name="label_quote">Quote</string>
+    <string name="notes_title">Notes</string>
+    <string name="visit_history">Visit history</string>
+    <string name="empty_visits">No visits logged for this customer yet.</string>
+    <string name="log_visit">Log a visit</string>
+    <string name="log_visit_title">Log this visit</string>
+    <string name="save_visit">Save visit</string>
+    <string name="visit_saved">Visit saved.</string>
+    <string name="outcome_question">What happened on the visit?</string>
+    <string name="outcome_quote">Quote shared</string>
+    <string name="outcome_follow_up">Follow up needed</string>
+    <string name="outcome_not_interested">Not interested</string>
+    <string name="outcome_converted">Converted, advance taken</string>
+    <string name="notes_hint">Notes (optional)</string>
+    <string name="duration_label">Time spent (minutes)</string>
+    <string name="dialog_error_outcome">Pick an outcome first.</string>
+    <string name="visit_meta">%1$s · %2$s</string>
+    <string name="recent_meta">%1$s · %2$d min</string>
+    <string name="visit_when">%1$s · %2$d min</string>
+    <string name="scheduled_at">Scheduled %1$s</string>
+</resources>

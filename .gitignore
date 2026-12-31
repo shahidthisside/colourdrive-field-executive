@@ -1,0 +1,20 @@
+# Node
+node_modules/
+npm-debug.log*
+.env
+*.log
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk.idsig
+
+# OS
+.DS_Store
+Thumbs.db

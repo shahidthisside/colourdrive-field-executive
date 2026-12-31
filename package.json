@@ -1,0 +1,14 @@
+{
+  "name": "colourdrive-field-executive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ColourDrive Field Executive - Android app (Kotlin) + REST API (Node/Express)",
+  "scripts": {
+    "start": "npm --prefix server install --no-audit --no-fund --silent && node server/src/index.js",
+    "dev": "npm --prefix server install --no-audit --no-fund --silent && node --watch server/src/index.js",
+    "test": "npm --prefix server install --no-audit --no-fund --silent && node --test server/test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
