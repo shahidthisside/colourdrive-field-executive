@@ -52,7 +52,9 @@ cd android
 ./gradlew installDebug
 ```
 
-The debug build points at `http://10.0.2.2:4000/`, which is how the emulator reaches your machine. On a real phone, run the API on your laptop, connect both to the same Wi-Fi, and change the **Server URL** field on the login screen to your laptop's IP, for example `192.168.1.8:4000`.
+The app defaults to the hosted demo API at **https://colourdrive-api.onrender.com**, so it works on a phone anywhere with no laptop involved. That instance runs on Render's free tier: it sleeps after 15 minutes idle, so the first request after a pause can take about 50 seconds. Open the app, wait for that first call, and everything after it is instant.
+
+To point the app at your own copy of the API instead, change the **Server URL** field on the login screen: `10.0.2.2:4000` from the emulator, or your machine's LAN IP (for example `192.168.1.8:4000`) from a phone.
 
 Sign in with the same demo account. The credentials are prefilled.
 

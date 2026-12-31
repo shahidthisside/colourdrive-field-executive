@@ -11,19 +11,20 @@ android {
         applicationId = "com.colourdrive.fieldexec"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     buildTypes {
         debug {
-            // 10.0.2.2 is the host machine as seen from the Android emulator.
-            // On a real phone, change the server URL on the login screen to your laptop's LAN IP.
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:4000/\"")
+            // The hosted demo API, so the app works on a phone anywhere without a laptop running.
+            // For a local API, change the Server URL on the login screen:
+            // 10.0.2.2:4000 on the emulator, or your machine's LAN IP on a phone.
+            buildConfigField("String", "API_BASE_URL", "\"https://colourdrive-api.onrender.com/\"")
         }
         release {
             isMinifyEnabled = false
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:4000/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://colourdrive-api.onrender.com/\"")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
