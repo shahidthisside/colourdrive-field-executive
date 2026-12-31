@@ -35,7 +35,7 @@ Check it is alive:
 curl http://localhost:4000/api/health
 ```
 
-The data lives in memory and is rebuilt from the seed file on every start, so a demo always begins from the same clean state. Stop the server with `Ctrl+C` and start it again to reset.
+The data lives in memory and is rebuilt from the seed file on every start, so a demo always begins from the same clean state. Restart the server, or `POST /api/demo/reset` against the hosted instance, and you are back to a fresh demo without touching the code.
 
 ## Run the Android app
 
@@ -87,6 +87,7 @@ Base URL `http://localhost:4000`. Every route except `/api/health` and `/api/aut
 | `GET` | `/api/customers/:id` | One customer with visit history |
 | `POST` | `/api/customers/:id/visits` | `{ outcome, notes, durationMinutes }` logs a visit |
 | `GET` | `/api/visits?date=YYYY-MM-DD` | Visits logged on a date |
+| `POST` | `/api/demo/reset` | Puts the demo data back to seed state |
 
 Errors come back in one shape:
 

@@ -165,3 +165,30 @@ test('logout revokes the token', async () => {
   const after = await api('/api/customers');
   assert.equal(after.status, 401);
 });
+
+test('demo reset puts the data back to seed state', async () => {
+  // Dirty the data first: log a visit, so the customer moves off pending.
+  const login = await api('/api/auth/login', {
+    method: 'POST',
+    auth: false,
+    body: { email: 'demo@colourdrive.in', password: 'demo1234' },
+  });
+  token = login.json.token;
+
+  await api('/api/customers/cust-4/visits', {
+    method: 'POST',
+    body: { outcome: 'converted', notes: 'reset test' },
+  });
+  const dirty = await api('/api/customers/cust-4');
+  assert.equal(dirty.json.customer.status, 'converted');
+  assert.equal(dirty.json.visits.length, 1);
+
+  const reset = await api('/api/demo/reset', { method: 'POST' });
+  assert.equal(reset.status, 200);
+  assert.equal(reset.json.customers, 12);
+  assert.equal(reset.json.visits, 3);
+
+  const clean = await api('/api/customers/cust-4');
+  assert.equal(clean.json.customer.status, 'pending');
+  assert.equal(clean.json.visits.length, 0);
+});

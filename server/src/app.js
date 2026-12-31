@@ -8,6 +8,7 @@ const authRoutes = require('./routes/auth.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
 const customerRoutes = require('./routes/customers.routes');
 const visitRoutes = require('./routes/visits.routes');
+const demoRoutes = require('./routes/demo.routes');
 
 function createApp() {
   const app = express();
@@ -32,6 +33,7 @@ function createApp() {
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/customers', customerRoutes);
   app.use('/api/visits', visitRoutes);
+  app.use('/api/demo', demoRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
